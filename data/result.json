@@ -1,8 +1,8 @@
 {
-  "p10": 1.003,
-  "p50": 1.358,
-  "p90": 1.722,
-  "mean": 1.359,
+  "p10": 1.357,
+  "p50": 1.731,
+  "p90": 2.116,
+  "mean": 1.733,
   "unit": "EUR/kg 甲醇",
-  "benchmark": "DAC $500–1000/t；DACCU 燃料几乎无产业(Joule 2024)"
+  "benchmark": "独立基准(厂级全成本,DAC-CO2):IRENA《Innovation Outlook: Renewable Methanol》(2021) e-甲醇 DAC-CO2 路线 USD 1200-2400/t = EUR 1.10-2.21/kg;Green Chem 2025 转引 IRENA DAC e-MeOH EUR 1.08-2.16/kg。见 _sources.benchmark"
 }

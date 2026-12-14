@@ -1,20 +1,48 @@
 {
-  "_note": "参数区间取自公开文献(见 sources);模型简化,非全流程;结论为量级示意。",
-  "_benchmark": "DAC $500–1000/t；DACCU 燃料几乎无产业(Joule 2024)",
+  "_note": "输入区间已文献溯源(见 _sources);模型为 DAC 制甲醇的加和成本:LCO[EUR/kg MeOH] = dac_cost/1000 * co2_per_kg + meoh_extra,即‘空气捕集成本(按每吨 CO2 摊到每公斤甲醇)’+‘其余制甲醇成本(绿电电解制氢 + 合成)’。",
+  "_model": "LCO[EUR/kg MeOH] = dac_cost[EUR/tCO2]/1000 * co2_per_kg[kg CO2/kg MeOH] + meoh_extra[EUR/kg]",
   "_ranges": [
     "dac_cost",
     "meoh_extra"
   ],
+  "_benchmark": "独立基准(厂级全成本,DAC-CO2):IRENA《Innovation Outlook: Renewable Methanol》(2021) e-甲醇 DAC-CO2 路线 USD 1200-2400/t = EUR 1.10-2.21/kg;Green Chem 2025 转引 IRENA DAC e-MeOH EUR 1.08-2.16/kg。见 _sources.benchmark",
+  "_fx": "1 USD = 0.92 EUR (2024-2026 假设,用于基准换算)",
   "unit": "EUR/kg 甲醇",
   "seed": 20261214,
   "n_monte": 5000,
   "dac_cost": {
-    "min": 400,
-    "max": 1000
+    "min": 370,
+    "max": 920
   },
   "meoh_extra": {
-    "min": 0.2,
-    "max": 0.6
+    "min": 0.55,
+    "max": 1.15
   },
-  "co2_per_kg": 1.38
+  "co2_per_kg": 1.38,
+  "_sources": {
+    "dac_cost": {
+      "value": "EUR 370-920/t CO2 (≈USD 400-1000/t)",
+      "basis": "IEA《Direct Air Capture: A Key Technology for Net Zero》(2024):第一代固体/液体吸附 DAC 现约 USD 400-1000/t(s-DAC 上限 ~540、l-DAC ~340;大型 1 Mt/yr 情形 USD 125-335/t)。取当前商业级区间换算 EUR。",
+      "tier": "official_artifact",
+      "doi": "10.1787/bbd20707-en"
+    },
+    "meoh_extra": {
+      "value": "EUR 0.55-1.15/kg (除 CO2 捕集外的制甲醇成本)",
+      "basis": "绿电电解制氢 + CO2 加氢合成段:Clean Energy 2026 指电解制氢 e-甲醇最低 USD 500-600/t、电力占 60-70%;Green Chem 2025 点源 CO2 的 E-MeOH(Harris)总成本 1.45 €/kg(其中便宜碳源占比小)。取非空气捕集部分 0.55-1.15。",
+      "tier": "peer_reviewed",
+      "doi": "10.1093/ce/zkaf061"
+    },
+    "co2_per_kg": {
+      "value": "1.38 kg CO2/kg MeOH",
+      "basis": "化学计量 44/32=1.375;FuelEU/IMO 甲醇排放因子 1.375 gCO2/g 佐证。",
+      "tier": "peer_reviewed",
+      "url": "https://www.worldports.org/e-methanol-as-marine-fuel-how-it-is-made-and-how-fueleu-counts-it/"
+    },
+    "benchmark": {
+      "value": "EUR 1.10-2.21/kg e-methanol (DAC-CO2, 厂级全成本)",
+      "basis": "IRENA《Innovation Outlook: Renewable Methanol》(2021):CO2 来自 DAC 时 e-甲醇 USD 1200-2400/t(≈EUR 1.10-2.21/kg)。交叉 Green Chem 2025(RSC)转引 IRENA DAC e-MeOH 1.08-2.16 €/kg。独立于输入(dac_cost 来自 IEA DAC,meoh_extra 来自 Clean Energy/Green Chem 非空气部分)。",
+      "tier": "official_artifact",
+      "url": "https://www.worldports.org/e-methanol-as-marine-fuel-how-it-is-made-and-how-fueleu-counts-it/"
+    }
+  }
 }

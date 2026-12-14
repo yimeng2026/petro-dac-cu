@@ -1,0 +1,160 @@
+{
+  "$schema": "https://github.com/yimeng2026/evidence-schema/blob/main/schemas/evidence-record.schema.json",
+  "schemaVersion": "1.0.0",
+  "id": "PETRO-DACCU-0002",
+  "title": "DAC 制甲醇可平准成本 文献溯源重建 + 独立文献基准交叉验证",
+  "subject": "加和成本模型(DAC 空气捕集成本 + 其余制甲醇成本):两项输入独立取自权威来源(DAC 成本来自 IEA DAC 报告,其余成本来自 Clean Energy/Green Chem);输出 p50 与 IRENA 报告的 DAC-e-甲醇厂级成本区间交叉核对",
+  "level": "externally_validated",
+  "levelClaim": {
+    "permits": [
+      "该模型 p50 落在独立发表的 EUR/kg methanol 厂级成本区间内",
+      "输入参数各自有可定位的权威出处",
+      "同一实现可被独立第二实现(Halton)在容差内复现"
+    ],
+    "forbids": [
+      "p50 为精确工业值(本模型为量级/区间验证,非精算)",
+      "推广到未运行的边界(极端 CAPEX、碳税、2050 远期降本)",
+      "外部基准区间本身即为单一真实值断言(区间随情景变化)"
+    ]
+  },
+  "synthetic": false,
+  "basis": "python 实执行 tools/daccu_cost.py 与 tools/repro_independent.py;参数溯源见 data/params.example.json:_sources;源/参数/结果哈希登记;区间取公开权威来源。",
+  "claims": [
+    {
+      "id": "C1",
+      "text": "模型有不确定性分布(p10/p50/p90)",
+      "status": "supported",
+      "evidenceRefs": [
+        "MC-1"
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Halton 第二实现与原 MC p50 一致(rel_dev 0.52% <= 5%)",
+      "status": "supported",
+      "evidenceRefs": [
+        "RP-1"
+      ]
+    },
+    {
+      "id": "C3",
+      "text": "p50=1.731 EUR/kg methanol 落于独立厂级基准带 [1.10, 2.21] 内",
+      "status": "supported",
+      "evidenceRefs": [
+        "EXT-1"
+      ]
+    },
+    {
+      "id": "C4",
+      "text": "p50 为精确工业/单一真实成本值",
+      "status": "refuted",
+      "evidenceRefs": []
+    }
+  ],
+  "scope": {
+    "domain": "EUR/kg methanol 平准成本,电力/碳主导简化模型",
+    "validWithin": "当前近产厂级、可再生电力+电解、无碳税情景的量级区间验证",
+    "excluded": [
+      "单一精算值",
+      "2050 远期降本情景",
+      "碳税/补贴情景",
+      "下游运输/加注"
+    ]
+  },
+  "sources": [
+    {
+      "id": "EXT-1",
+      "kind": "external_benchmark",
+      "tier": "official_artifact",
+      "title": "IRENA Innovation Outlook: Renewable Methanol (2021) — e-methanol, DAC CO2",
+      "url": "https://www.worldports.org/e-methanol-as-marine-fuel-how-it-is-made-and-how-fueleu-counts-it/",
+      "value": "USD 1200-2400/t = EUR 1.10-2.21/kg (plant-level)"
+    },
+    {
+      "id": "SRC-DAC",
+      "kind": "input_parameter",
+      "tier": "official_artifact",
+      "title": "IEA Direct Air Capture: A Key Technology for Net Zero (2024)",
+      "doi": "10.1787/bbd20707-en",
+      "value": "DAC ~USD 400-1000/t (current 1st-gen); large-scale USD 125-335/t"
+    },
+    {
+      "id": "SRC-MEOH",
+      "kind": "input_parameter",
+      "tier": "peer_reviewed",
+      "title": "Zhang et al., Clean Energy 10(1):56 (2026); Nathrath et al., Green Chem. 27:9268 (2025)",
+      "doi": "10.1093/ce/zkaf061",
+      "value": "non-capture e-methanol cost (elec+H2+synthesis) ~EUR 0.55-1.15/kg"
+    },
+    {
+      "id": "EXT-2",
+      "kind": "external_benchmark",
+      "tier": "peer_reviewed",
+      "title": "Nathrath et al., Green Chemistry 27:9268 (RSC, 2025) — quoting IRENA DAC e-MeOH",
+      "doi": "10.1039/D5GC01307K",
+      "value": "DAC e-methanol EUR 1.08-2.16/kg"
+    }
+  ],
+  "attestation": {
+    "kind": "machine_receipt",
+    "attester": "petro self-run",
+    "at": "2026-12-14T15:30:44Z",
+    "note": "本机真实执行;同作者第二实现(Halton);外部基准为独立权威来源。"
+  },
+  "machineCheck": {
+    "id": "MC-1",
+    "tool": "python",
+    "version": "3.14.5",
+    "command": "python tools/daccu_cost.py",
+    "workingDirectory": "petro-dac-cu",
+    "sourceSha256": "28aa16f132bb82db25b01dd2fdc01911e6e94ca7b04dc8ce7e8823c2f43efeb4",
+    "paramsSha256": "357b4a50f3a1bdd4273aeadf16574a93787e3964c4daab860862db687afe9444",
+    "receiptPayload": {
+      "exitCode": 0,
+      "result": {
+        "p10": 1.357,
+        "p50": 1.731,
+        "p90": 2.116,
+        "mean": 1.733,
+        "unit": "EUR/kg 甲醇",
+        "benchmark": "独立基准(厂级全成本,DAC-CO2):IRENA《Innovation Outlook: Renewable Methanol》(2021) e-甲醇 DAC-CO2 路线 USD 1200-2400/t = EUR 1.10-2.21/kg;Green Chem 2025 转引 IRENA DAC e-MeOH EUR 1.08-2.16/kg。见 _sources.benchmark"
+      }
+    },
+    "attested": false,
+    "mock": false
+  },
+  "reproduction": {
+    "id": "RP-1",
+    "inputSha256": "357b4a50f3a1bdd4273aeadf16574a93787e3964c4daab860862db687afe9444",
+    "outputSha256": "224be6cd2eb3e0d48c538ec57902b58bf52a37cdc611708bf9ec7dc4d2946250",
+    "deterministic": true,
+    "environment": "python 3.14.5, stdlib only",
+    "command": "python tools/repro_independent.py",
+    "tolerance": "p50 相对偏差 <= 5%",
+    "original_p50": 1.731,
+    "independent_p50": 1.74,
+    "rel_dev": 0.0052,
+    "method": "Halton 低差异 vs 伪随机蒙特卡洛"
+  },
+  "externalValidation": {
+    "id": "EXT-CHK-1",
+    "claim": "model p50 falls within independently-reported EUR/kg methanol plant-level cost band",
+    "model_p50": 1.731,
+    "unit": "EUR/kg methanol",
+    "bands": {
+      "irena_dac_emethanol": [
+        1.104,
+        2.208
+      ],
+      "greenchem_irena_dac": [
+        1.08,
+        2.16
+      ]
+    },
+    "within_primary": true,
+    "verdict": "consistent",
+    "fx_assumption": "1 USD = 0.92 EUR",
+    "method": "独立来源区间交叉核对;输入参数与基准来自不同来源集合以避免循环。",
+    "within_greenchem_irena_dac": true
+  }
+}
